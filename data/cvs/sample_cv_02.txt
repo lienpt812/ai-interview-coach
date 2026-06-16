@@ -1,0 +1,8 @@
+Tran Thi B
+
+Technical Skills
+React, TypeScript, JavaScript, REST API
+
+Projects
+Portfolio Website
+Built a responsive portfolio using React and TypeScript.

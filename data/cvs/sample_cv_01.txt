@@ -1,0 +1,11 @@
+Nguyen Van A
+
+Skills
+Python, FastAPI, SQL, Docker
+
+Projects
+AI Chatbot
+Chatbot tu van tuyen sinh dung LLM, FastAPI va Gemini API.
+
+Education
+Computer Science - Year 4

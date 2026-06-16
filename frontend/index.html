@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Interview Coach</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f7f9;
+        --panel: #ffffff;
+        --ink: #17202a;
+        --muted: #5f6b7a;
+        --line: #d9dee7;
+        --accent: #0f766e;
+        --accent-ink: #ffffff;
+        --warn: #9a3412;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: Arial, Helvetica, sans-serif;
+        line-height: 1.45;
+      }
+
+      header {
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+      }
+
+      .wrap {
+        width: min(1180px, calc(100vw - 32px));
+        margin: 0 auto;
+      }
+
+      header .wrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 64px;
+        gap: 16px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 22px;
+      }
+
+      main {
+        padding: 24px 0 40px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+
+      section,
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 16px;
+      }
+
+      h2 {
+        margin: 0 0 12px;
+        font-size: 18px;
+      }
+
+      label {
+        display: grid;
+        gap: 6px;
+        margin: 12px 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      input,
+      select,
+      textarea,
+      button {
+        font: inherit;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 10px;
+        background: #fff;
+        color: var(--ink);
+      }
+
+      textarea {
+        min-height: 120px;
+        resize: vertical;
+      }
+
+      button {
+        border: 0;
+        border-radius: 6px;
+        padding: 10px 12px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        cursor: pointer;
+      }
+
+      button.secondary {
+        background: #e8edf3;
+        color: var(--ink);
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .stack {
+        display: grid;
+        gap: 12px;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .status {
+        min-height: 24px;
+        color: var(--warn);
+      }
+
+      .question {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px;
+        background: #fbfcfd;
+        text-align: left;
+        color: var(--ink);
+      }
+
+      .question.active {
+        border-color: var(--accent);
+      }
+
+      .turn {
+        border-top: 1px solid var(--line);
+        display: grid;
+        gap: 8px;
+        margin-top: 10px;
+        padding-top: 10px;
+      }
+
+      .answer-box,
+      .feedback-box,
+      .evidence-box {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 10px;
+        background: #ffffff;
+      }
+
+      .feedback-box {
+        background: #eefbf7;
+        border-color: #a7e6d4;
+      }
+
+      .evidence-box {
+        background: #f8fafc;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .score {
+        align-items: center;
+        background: var(--accent);
+        border-radius: 999px;
+        color: white;
+        display: inline-flex;
+        font-weight: 700;
+        height: 28px;
+        justify-content: center;
+        min-width: 42px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 4px 8px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .report-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .report-card {
+        background: #fbfcfd;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px;
+      }
+
+      .report-card.full {
+        grid-column: 1 / -1;
+      }
+
+      ul {
+        margin: 8px 0 0;
+        padding-left: 20px;
+      }
+
+      @media (max-width: 860px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        header .wrap {
+          align-items: flex-start;
+          flex-direction: column;
+          padding: 14px 0;
+        }
+
+        .report-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <h1>AI Interview Coach</h1>
+        <div class="row">
+          <span id="sessionBadge" class="pill">No session</span>
+          <button class="secondary" id="refreshBtn" type="button">Refresh</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap grid">
+      <section>
+        <h2>Start</h2>
+        <form id="uploadForm" class="stack">
+          <label>
+            CV file
+            <input id="cvFile" type="file" accept=".txt,.pdf,.docx" required />
+          </label>
+          <label>
+            Target role
+            <input id="targetRole" value="Backend Intern" />
+          </label>
+          <label>
+            Question count
+            <input id="questionCount" type="number" min="1" max="10" value="5" />
+          </label>
+          <label>
+            Interview style
+            <select id="interviewStyle">
+              <option value="fixed">Fixed questions</option>
+              <option value="conversation">Conversation follow-up</option>
+            </select>
+          </label>
+          <label>
+            Mode
+            <select id="mode">
+              <option value="offline">Offline - fast</option>
+              <option value="gemini">Gemini - slower, better parsing</option>
+              <option value="openai">OpenAI - slower, better parsing</option>
+            </select>
+          </label>
+          <p class="muted">Use Offline first for fast review. Gemini/OpenAI may take longer because the server waits for the model API.</p>
+          <button type="submit">Upload and Review</button>
+        </form>
+        <p id="status" class="status"></p>
+        <div class="row">
+          <button id="approveBtn" type="button" disabled>Approve CV</button>
+          <button id="completeBtn" type="button" disabled>Complete</button>
+        </div>
+      </section>
+
+      <div class="stack">
+        <section>
+          <h2>CV Review</h2>
+          <div id="review" class="muted">Upload a CV to start.</div>
+        </section>
+
+        <section>
+          <h2>Interview</h2>
+          <div id="questions" class="stack"></div>
+          <label>
+            Your answer
+            <textarea id="answer" placeholder="Write an answer for the selected question."></textarea>
+          </label>
+          <div class="row">
+            <button id="submitAnswerBtn" type="button" disabled>Submit Answer</button>
+            <span id="selectedQuestion" class="muted"></span>
+          </div>
+        </section>
+
+        <section>
+          <h2>Interview Report</h2>
+          <div id="report" class="muted">Complete the interview to generate a report.</div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const state = {
+        session: null,
+        filePath: null,
+        selectedQuestion: 0,
+        busy: false
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      $("uploadForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const file = $("cvFile").files[0];
+        if (!file) return;
+
+        const mode = $("mode").value;
+        const body = new FormData();
+        body.append("cv_file", file);
+        body.append("target_role", $("targetRole").value || "Intern");
+        body.append("use_llm", mode !== "offline");
+        body.append("provider", mode === "offline" ? "gemini" : mode);
+
+        await withBusy("Uploading and parsing CV...", async () => {
+          const session = await request("/api/sessions", { method: "POST", body });
+          state.session = session;
+          state.filePath = session.file_path;
+          state.selectedQuestion = 0;
+          render();
+          setStatus(`Review the CV profile, then approve. Parsed in ${session.processing_ms || 0} ms.`);
+        });
+      });
+
+      $("approveBtn").addEventListener("click", async () => {
+        if (!state.session || !state.filePath) return;
+        await withBusy("Generating evidence-based questions...", async () => {
+          const mode = $("mode").value;
+          const session = await request(`/api/sessions/${state.session.session_id}/approve`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              file_path: state.filePath,
+              question_count: Number($("questionCount").value || 5),
+              interview_mode: $("interviewStyle").value,
+              use_llm: mode !== "offline",
+              provider: mode === "offline" ? "gemini" : mode
+            })
+          });
+          state.session = session;
+          render();
+          setStatus(`Questions are ready. Generated in ${session.processing_ms || 0} ms.`);
+        });
+      });
+
+      $("submitAnswerBtn").addEventListener("click", async () => {
+        if (!state.session) return;
+        const answer = $("answer").value.trim();
+        if (!answer) {
+          setStatus("Please write an answer first.");
+          return;
+        }
+        await withBusy("Evaluating answer...", async () => {
+          const result = await request(`/api/sessions/${state.session.session_id}/answers`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              question_index: state.selectedQuestion,
+              answer,
+              generate_next: true
+            })
+          });
+          state.session = result.session;
+          $("answer").value = "";
+          selectNextQuestionAfterAnswer();
+          render();
+          setStatus("Answer evaluated.");
+        });
+      });
+
+      $("completeBtn").addEventListener("click", async () => {
+        if (!state.session) return;
+        await withBusy("Generating report...", async () => {
+          const session = await request(`/api/sessions/${state.session.session_id}/complete`, {
+            method: "POST"
+          });
+          state.session = session;
+          render();
+          setStatus("Final report generated.");
+        });
+      });
+
+      $("refreshBtn").addEventListener("click", async () => {
+        if (!state.session) return;
+        await withBusy("Refreshing session...", async () => {
+          const session = await request(`/api/sessions/${state.session.session_id}`);
+          state.session = session;
+          render();
+          setStatus("Session refreshed.");
+        });
+      });
+
+      async function request(url, options = {}) {
+        const response = await fetch(url, options);
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.detail || "Request failed");
+        }
+        return data;
+      }
+
+      function render() {
+        const session = state.session;
+        $("sessionBadge").textContent = session
+          ? `${session.status} - ${session.session_id.slice(0, 8)}`
+          : "No session";
+        $("approveBtn").disabled = state.busy || !session || session.status !== "pending_review";
+        $("submitAnswerBtn").disabled = state.busy || !session || !session.questions || !session.questions.length;
+        $("completeBtn").disabled = state.busy || !session || !session.interview_history || !session.interview_history.length;
+        $("refreshBtn").disabled = state.busy || !session;
+
+        renderReview(session);
+        renderQuestions(session);
+        renderReport(session);
+      }
+
+      function renderReview(session) {
+        if (!session) {
+          $("review").textContent = "Upload a CV to start.";
+          return;
+        }
+        const profile = session.cv_profile;
+        $("review").innerHTML = `
+          <div class="stack">
+            <div><strong>Target role:</strong> ${escapeHtml(session.target_role)}</div>
+            <div><strong>Interview style:</strong> ${escapeHtml(session.interview_mode || "fixed")}</div>
+            <div><strong>Skills:</strong> ${escapeHtml((profile.skills || []).join(", ") || "None")}</div>
+            <div><strong>Education:</strong> ${escapeHtml(profile.education || "None")}</div>
+            <div><strong>Projects:</strong> ${escapeHtml((profile.projects || []).map((p) => p.name).join(", ") || "None")}</div>
+            <div><strong>Review notes:</strong> ${escapeHtml((session.cv_review.review_notes || []).join(" "))}</div>
+          </div>
+        `;
+      }
+
+      function renderQuestions(session) {
+        if (!session || !session.questions || !session.questions.length) {
+          $("questions").innerHTML = '<p class="muted">Approve the CV to generate questions.</p>';
+          $("selectedQuestion").textContent = "";
+          return;
+        }
+        $("questions").innerHTML = session.questions
+          .map((question, index) => `
+            <div class="question ${index === state.selectedQuestion ? "active" : ""}">
+              <button class="secondary select-question" type="button" data-index="${index}">
+                Select Q${index + 1}
+              </button>
+              <div style="margin-top: 8px;">
+                <strong>Q${index + 1}.</strong> ${escapeHtml(question.question)}
+              </div>
+              <div class="muted">${escapeHtml(question.question_type)} - ${escapeHtml(question.difficulty)}</div>
+              <div class="evidence-box">${escapeHtml((question.evidence || ["No evidence"])[0])}</div>
+              ${renderTurnForQuestion(session, question.question)}
+            </div>
+          `)
+          .join("");
+        document.querySelectorAll(".select-question").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.selectedQuestion = Number(button.dataset.index);
+            render();
+          });
+        });
+        $("selectedQuestion").textContent = `Selected question ${state.selectedQuestion + 1}`;
+      }
+
+      function renderTurnForQuestion(session, questionText) {
+        const turn = (session.interview_history || []).find((item) => item.question === questionText);
+        if (!turn) {
+          return '<div class="muted" style="margin-top: 8px;">Not answered yet.</div>';
+        }
+        return `
+          <div class="turn">
+            <div><span class="score">${escapeHtml(turn.score)}</span> <strong>Score</strong></div>
+            <div class="answer-box"><strong>Your answer:</strong><br>${escapeHtml(turn.answer)}</div>
+            <div class="feedback-box"><strong>Feedback:</strong><br>${escapeHtml(turn.feedback)}</div>
+          </div>
+        `;
+      }
+
+      function renderReport(session) {
+        if (!session || !session.final_report) {
+          const answered = session && session.interview_history ? session.interview_history.length : 0;
+          $("report").className = "muted";
+          $("report").innerHTML = answered
+            ? `${answered} answer(s) submitted. Click Complete to generate the final report.`
+            : "Complete the interview to generate a report.";
+          return;
+        }
+
+        const report = session.final_report;
+        $("report").className = "";
+        $("report").innerHTML = `
+          <div class="report-grid">
+            <div class="report-card">
+              <h3>Final Score</h3>
+              <div class="score">${escapeHtml(report.final_score)}</div>
+            </div>
+            <div class="report-card">
+              <h3>Level</h3>
+              <p>${escapeHtml(report.level)}</p>
+            </div>
+            <div class="report-card">
+              <h3>Strengths</h3>
+              ${renderList(report.strengths)}
+            </div>
+            <div class="report-card">
+              <h3>Weaknesses</h3>
+              ${renderList(report.weaknesses)}
+            </div>
+            <div class="report-card full">
+              <h3>Learning Roadmap</h3>
+              ${renderRoadmap(report.learning_roadmap)}
+            </div>
+            <div class="report-card full">
+              <h3>Project Improvement Suggestions</h3>
+              ${renderList(report.project_improvement_suggestions)}
+            </div>
+          </div>
+        `;
+      }
+
+      function selectNextQuestionAfterAnswer() {
+        const session = state.session;
+        if (!session || !session.questions) return;
+        if (session.interview_mode === "conversation") {
+          state.selectedQuestion = Math.max(0, session.questions.length - 1);
+          return;
+        }
+        const answered = new Set((session.interview_history || []).map((turn) => turn.question));
+        const nextIndex = session.questions.findIndex((question) => !answered.has(question.question));
+        if (nextIndex >= 0) {
+          state.selectedQuestion = nextIndex;
+        }
+      }
+
+      function renderList(items) {
+        if (!items || !items.length) return '<p class="muted">None</p>';
+        return `<ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
+      }
+
+      function renderRoadmap(items) {
+        if (!items || !items.length) return '<p class="muted">None</p>';
+        return `
+          <ul>
+            ${items.map((item) => `
+              <li>
+                <strong>Week ${escapeHtml(item.week)}: ${escapeHtml(item.topic)}</strong><br>
+                ${escapeHtml(item.task)}
+              </li>
+            `).join("")}
+          </ul>
+        `;
+      }
+
+      function setStatus(message) {
+        $("status").textContent = message;
+      }
+
+      async function withBusy(message, action) {
+        try {
+          state.busy = true;
+          setStatus(message);
+          render();
+          await action();
+        } catch (error) {
+          setStatus(error.message || "Request failed.");
+        } finally {
+          state.busy = false;
+          render();
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+    </script>
+  </body>
+</html>

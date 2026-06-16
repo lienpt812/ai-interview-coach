@@ -1,0 +1,8 @@
+Pham D
+
+Projects
+Library Management System
+REST API backend with Django and MySQL.
+
+Certificates
+SQL Basic Certificate

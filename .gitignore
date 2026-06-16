@@ -1,0 +1,42 @@
+# Secrets
+.env*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Runtime data
+data/uploads/*
+data/sessions/*
+data/vector_store/*
+data/chroma/*
+data/*.log
+data/uvicorn*.out.log
+data/uvicorn*.err.log
+
+# Generated reports
+experiments/*_report.json
+experiments/csv_dataset_report.json
+
+# Local/private CV files
+data/cvs/pdfs/*.pdf
+data/cvs/pdfs/*.crdownload
+!data/cvs/pdfs/README.md
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

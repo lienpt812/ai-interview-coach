@@ -1,0 +1,10 @@
+Le Van C
+
+Skills
+Python, Machine Learning, Scikit-learn, PostgreSQL
+
+Experience
+Data intern - cleaned datasets and trained baseline models.
+
+Education
+Information Technology University
